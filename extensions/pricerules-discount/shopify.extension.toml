@@ -1,0 +1,19 @@
+api_version = "2025-10"
+
+[[extensions]]
+name = "pricerules-discount"
+handle = "pricerules-discount"
+type = "function"
+
+[[extensions.targeting]]
+target = "cart.lines.discounts.generate.run"
+input_query = "src/cart_input.graphql"
+export = "cartLinesDiscountsGenerateRun"
+
+[extensions.build]
+command = "npm run build"
+path = "dist/function.wasm"
+
+[extensions.ui.paths]
+create = "/"
+details = "/"

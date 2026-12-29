@@ -1,0 +1,31 @@
+# The data this Function reads from the cart at checkout time. Shopify
+# Functions run sandboxed with no network access, so everything the Function
+# needs (including the synced PriceRules prices) has to come in through this
+# query, from data already synced onto the customer as a metafield.
+
+query CartInput {
+  cart {
+    buyerIdentity {
+      customer {
+        # Written by sync/sync-prices.ts as a JSON map: { "SKU-123": 39.90, ... }
+        pricesMetafield: metafield(namespace: "pricerules", key: "prices") {
+          value
+        }
+      }
+    }
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+      }
+      merchandise {
+        ... on ProductVariant {
+          sku
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "pricerules-discount",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "shopify-function-build src/run.ts",
+    "typegen": "shopify app function typegen"
+  },
+  "devDependencies": {
+    "@shopify/shopify_function": "^1.0.0",
+    "typescript": "^5.6.0"
+  }
+}
