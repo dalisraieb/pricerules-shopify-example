@@ -1,19 +1,16 @@
-api_version = "2025-10"
+api_version = "2026-07"
 
 [[extensions]]
-name = "pricerules-discount"
+name = "PriceRules discount"
 handle = "pricerules-discount"
 type = "function"
+description = "Applies PriceRules' resolved customer price as a cart line discount."
 
-[[extensions.targeting]]
-target = "cart.lines.discounts.generate.run"
-input_query = "src/cart_input.graphql"
-export = "cartLinesDiscountsGenerateRun"
+  [[extensions.targeting]]
+  target = "cart.lines.discounts.generate.run"
+  input_query = "src/cart_lines_discounts_generate_run.graphql"
+  export = "cart-lines-discounts-generate-run"
 
-[extensions.build]
-command = "npm run build"
-path = "dist/function.wasm"
-
-[extensions.ui.paths]
-create = "/"
-details = "/"
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"

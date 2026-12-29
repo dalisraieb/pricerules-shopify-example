@@ -3,3 +3,5 @@ dist/
 .env
 .env.local
 *.log
+extensions/pricerules-discount/generated/
+extensions/pricerules-discount/schema.graphql

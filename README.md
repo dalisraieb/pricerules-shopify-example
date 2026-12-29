@@ -50,9 +50,21 @@ sync/
 extensions/
   pricerules-discount/
     shopify.extension.toml
-    src/run.ts         # Shopify Function: reads the synced metafield, returns a discount
+    src/cart_lines_discounts_generate_run.ts        # Shopify Function: reads the synced metafield, returns a discount
+    src/cart_lines_discounts_generate_run.graphql   # the data the Function reads from the cart
     package.json
 ```
+
+**Don't hand-copy `extensions/pricerules-discount/` into a fresh app.** Shopify's
+Function build tooling (package names, the build command, `generated/api.ts`'s
+shape) changes between API versions, and a hand-maintained `package.json` will
+drift out of date. Instead, scaffold a new Function extension with the CLI
+(`shopify app generate extension` → pick **Discount** under "Functions" → name
+it `pricerules-discount`) and then just port in the logic from
+`src/cart_lines_discounts_generate_run.ts` and the query from
+`src/cart_lines_discounts_generate_run.graphql` — those two files are the part
+specific to PriceRules; everything else the CLI generates for you is current as
+of whatever Shopify CLI version you have installed.
 
 ## Setup
 
@@ -60,23 +72,53 @@ extensions/
    [partners.shopify.com](https://partners.shopify.com). Functions can only be
    tested against a real store, nothing fakes that locally.
 2. **A PriceRules API key** for your workspace (Settings → API in the dashboard).
-3. Install the [Shopify CLI](https://shopify.dev/docs/apps/build/cli-for-apps) and
-   run `shopify app dev` from the repo root once you've scaffolded a Shopify app
-   around this extension (`shopify app init` if you don't have one yet; this repo's
-   `extensions/` folder drops straight into an app's `extensions/` directory).
-4. Set environment variables for the sync script:
+3. Install the [Shopify CLI](https://shopify.dev/docs/apps/build/cli-for-apps),
+   scaffold an app (`npm init @shopify/app@latest`), then generate the Function
+   extension inside it (`shopify app generate extension`, pick **Discount**) and
+   port in this repo's `src/` files as above.
+4. In the generated app's `shopify.app.toml`, make sure `access_scopes.scopes`
+   includes `read_products,write_products,read_customers,write_customers,write_discounts`
+   — the Function needs `write_products` to register as a discount type at all,
+   and `write_discounts` to create the automatic discount via the Admin API
+   below.
+5. `shopify app deploy` to build and register the Function, then `shopify app dev`
+   to install it on your dev store (it prompts you to pick the store and
+   auto-grants the scopes above).
+6. **Activate the discount.** Because this Function has no companion "discount
+   function settings" UI extension, picking it from Shopify admin's
+   *Discounts → Create discount* dialog just opens your app's embedded home
+   page, not a creation form — that's expected, not a bug. Create the automatic
+   discount directly via the Admin GraphQL API instead (easiest from the
+   GraphiQL console `shopify app dev` prints a URL for):
+   ```graphql
+   mutation {
+     discountAutomaticAppCreate(automaticAppDiscount: {
+       title: "PriceRules dynamic pricing"
+       functionId: "<id from the shopifyFunctions query below>"
+       startsAt: "2026-01-01T00:00:00Z"
+       discountClasses: [PRODUCT]
+       combinesWith: { orderDiscounts: true, productDiscounts: false, shippingDiscounts: true }
+     }) {
+       automaticAppDiscount { discountId title status }
+       userErrors { field message }
+     }
+   }
+   ```
+   Get the function ID first with:
+   ```graphql
+   query { shopifyFunctions(first: 10) { nodes { id title apiType } } }
+   ```
+7. Set environment variables for the sync script:
    ```
    PRICERULES_API_KEY=sk_live_...
    PRICERULES_BASE_URL=https://pricerules.app
    SHOPIFY_STORE=your-dev-store.myshopify.com
    SHOPIFY_ADMIN_ACCESS_TOKEN=shpat_...
    ```
-5. Run the sync once by hand to see it work:
+8. Run the sync once by hand to see it work:
    ```bash
    cd sync && npm install && npm run sync
    ```
-6. Deploy the Function (`shopify app deploy`) and activate the discount in your
-   dev store's checkout settings (Settings → Discounts → Automatic discounts).
 
 ## What the sync script actually does
 
