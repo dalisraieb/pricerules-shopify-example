@@ -56,7 +56,7 @@ async function resolveBulk(
       requests: [
         {
           customer_id: customerCode,
-          items: skus.map((sku) => ({ sku, quantity: 1 })),
+          products: skus.map((sku) => ({ sku, quantity: 1 })),
         },
       ],
     }),
