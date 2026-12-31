@@ -108,12 +108,19 @@ of whatever Shopify CLI version you have installed.
    ```graphql
    query { shopifyFunctions(first: 10) { nodes { id title apiType } } }
    ```
-7. Set environment variables for the sync script:
+7. Set environment variables for the sync script. Dev Dashboard apps no longer
+   show a static "Admin API access token" to copy — instead the sync script
+   exchanges your app's client ID/secret for a short-lived token on each run
+   (the [client credentials grant](https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant),
+   which only works because the app and the store are in the same
+   organization). Get `SHOPIFY_CLIENT_ID` / `SHOPIFY_CLIENT_SECRET` from your
+   app's Dev Dashboard page → Settings → Credentials:
    ```
    PRICERULES_API_KEY=sk_live_...
    PRICERULES_BASE_URL=https://pricerules.app
    SHOPIFY_STORE=your-dev-store.myshopify.com
-   SHOPIFY_ADMIN_ACCESS_TOKEN=shpat_...
+   SHOPIFY_CLIENT_ID=...
+   SHOPIFY_CLIENT_SECRET=...
    ```
 8. Run the sync once by hand to see it work:
    ```bash
