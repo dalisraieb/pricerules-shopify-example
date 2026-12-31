@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync": "tsx sync-prices.ts"
+    "sync": "tsx --env-file=.env sync-prices.ts"
   },
   "dependencies": {
     "pricerules": "^0.1.0"
